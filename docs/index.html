@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Ember - Secure Proxy Gateway</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 900px; margin: 2rem auto; padding: 1rem; line-height: 1.5; }
+      pre { background: #1e1e1e; color: #fff; padding: 1rem; overflow: auto; }
+      button { margin-top: .5rem; padding: .8rem; border-radius: 4px; border: none; background: #0066cc; color: #fff; cursor: pointer; }
+      .card { border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Ember - Secure Proxy Gateway</h1>
+    <div class="card">
+      <h2>1) Quick connection check</h2>
+      <p>Click the button below to run a sample proxied fetch to <strong>https://example.com</strong>.</p>
+      <button id="testFetch">Run proxy test</button>
+      <div id="fetchResult" style="margin-top: 1rem; white-space: pre-wrap;"></div>
+    </div>
+
+    <div class="card">
+      <h2>2) Auto proxy config snippets</h2>
+      <p>Use these in browser or system proxy settings.</p>
+      <p>HTTP/S proxy address:</p>
+      <pre>https://your-backend-host.com</pre>
+      <p>Proxy fetch endpoint:</p>
+      <pre>https://your-backend-host.com/fetch?url=https://example.com</pre>
+      <p>For cURL test:</p>
+      <pre>curl "https://your-backend-host.com/fetch?url=https://example.com"</pre>
+      <button id="copyEndpoint">Copy /fetch URL</button>
+      <div id="copyResult" style="margin-top: .5rem;"></div>
+    </div>
+
+    <div class="card">
+      <h2>3) VPN-style SSH SOCKS5 (one command)</h2>
+      <p>On your local machine, run:</p>
+      <pre>ssh -N -D 1080 user@your-server-host</pre>
+      <p>Then configure browser to SOCKS5 proxy <code>localhost:1080</code>.</p>
+    </div>
+
+    <div class="card">
+      <h2>4) Security notes</h2>
+      <ul>
+        <li>Do not proxy internal/private network addresses.</li>
+        <li>Only allow trusted domains in <code>TRUSTED_DOMAINS</code> env var in production.</li>
+        <li>Run behind TLS/HTTPS for safety and privacy.</li>
+      </ul>
+    </div>
+
+    <script>
+      const endpoint = 'https://your-backend-host.com/fetch?url=https://example.com';
+      document.getElementById('testFetch').addEventListener('click', async () => {
+        const out = document.getElementById('fetchResult');
+        out.innerText = 'Fetching...';
+        try {
+          const r = await fetch(endpoint);
+          if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+          const text = await r.text();
+          out.innerText = 'Success! Response length: ' + text.length + '\n-----\n' + text.slice(0, 800);
+        } catch (e) {
+          out.innerText = 'Fetch failed: ' + e;
+        }
+      });
+
+      document.getElementById('copyEndpoint').addEventListener('click', () => {
+        navigator.clipboard.writeText(endpoint).then(() => {
+          document.getElementById('copyResult').innerText = 'Copied!';
+        }, err => {
+          document.getElementById('copyResult').innerText = 'Copy failed: ' + err;
+        });
+      });
+    </script>
+  </body>
+</html>
